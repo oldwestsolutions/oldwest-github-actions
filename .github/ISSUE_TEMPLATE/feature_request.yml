@@ -1,0 +1,47 @@
+name: Feature Request
+description: Suggest a feature for oldwest-github-actions
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+
+  - type: dropdown
+    id: contribution-type
+    attributes:
+      label: Contribution Type
+      options:
+        - Code
+        - Documentation
+        - Design/UX
+        - Research
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: bounty
+    attributes:
+      label: Feature Bounty
+      options:
+        - label: I am willing to implement this for a feature bounty
+          required: false
+        - label: I have linked my EtherBranch wallet for rewards
+          required: false

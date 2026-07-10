@@ -1,0 +1,74 @@
+name: Contributor Recognition
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  recognize:
+    name: Recognize Contributor
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Label contribution type
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const labels = pr.labels.map(l => l.name);
+            const contribLabels = {
+              'bug': 'contrib/bugfix',
+              'enhancement': 'contrib/feature',
+              'documentation': 'contrib/docs',
+              'dependencies': 'contrib/maintenance',
+            };
+            for (const [key, label] of Object.entries(contribLabels)) {
+              if (labels.some(l => l.includes(key))) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  labels: [label, 'contrib/recognized']
+                });
+                break;
+              }
+            }
+
+      - name: Comment thank you
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: `Thank you @${pr.user.login} for your contribution to OldWest! 🎉\n\n` +
+                `Your contribution has been recorded. If you have a linked EtherBranch wallet, ` +
+                `maintainers may approve a reward. See [oldwest-funding](https://github.com/oldwest/oldwest-funding).`
+            });
+
+      - name: Queue reward evaluation
+        if: contains(github.event.pull_request.labels.*.name, 'reward-requested')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const fs = require('fs');
+            const payload = {
+              repo: context.repo.repo,
+              pr_number: pr.number,
+              author: pr.user.login,
+              merged_at: pr.merged_at,
+              labels: pr.labels.map(l => l.name),
+              requested_at: new Date().toISOString()
+            };
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `payload=${JSON.stringify(payload)}\n`, {flag: 'a'});
+            core.notice('Reward queue entry created for maintainer review');

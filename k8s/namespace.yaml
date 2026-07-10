@@ -1,0 +1,9 @@
+# OldWest Kubernetes base manifests
+# See oldwest-helm for production deployments
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oldwest
+  labels:
+    app.kubernetes.io/part-of: oldwest

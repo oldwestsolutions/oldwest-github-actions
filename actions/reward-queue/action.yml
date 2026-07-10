@@ -1,0 +1,32 @@
+name: 'OldWest Reward Queue'
+description: 'Queue contribution rewards on PR merge via OldWest API'
+inputs:
+  api-url:
+    description: 'OldWest API URL'
+    required: true
+    default: 'https://api.oldwest.dev'
+  api-token:
+    description: 'OldWest API token'
+    required: true
+runs:
+  using: 'composite'
+  steps:
+    - name: Queue reward
+      shell: bash
+      env:
+        API_URL: ${{ inputs.api-url }}
+        API_TOKEN: ${{ inputs.api-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        REPO: ${{ github.repository }}
+      run: |
+        echo "Queuing reward evaluation for PR #${PR_NUMBER} by ${PR_AUTHOR}"
+        curl -sf -X POST "${API_URL}/v1/contributions" \
+          -H "Authorization: Bearer ${API_TOKEN}" \
+          -H "Content-Type: application/json" \
+          -d "{
+            \"repository\": \"${REPO}\",
+            \"referenceType\": \"pull_request\",
+            \"referenceId\": \"${PR_NUMBER}\",
+            \"githubUsername\": \"${PR_AUTHOR}\"
+          }" || echo "Reward queue API not yet available — logged locally"

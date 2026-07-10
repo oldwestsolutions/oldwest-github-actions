@@ -1,0 +1,72 @@
+name: Issue Triage
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    name: Auto Triage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const title = issue.title.toLowerCase();
+            const body = (issue.body || '').toLowerCase();
+            const labels = [];
+
+            if (title.includes('security') || body.includes('vulnerability')) {
+              labels.push('security', 'priority/high');
+            }
+            if (title.includes('docs') || title.includes('documentation')) {
+              labels.push('contrib/docs');
+            }
+            if (title.includes('good first') || body.includes('good first issue')) {
+              labels.push('good first issue');
+            }
+            if (title.includes('bounty') || body.includes('bounty')) {
+              labels.push('reward/bounty');
+            }
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: [...new Set(labels)]
+              });
+            }
+
+  duplicate-detection:
+    name: Duplicate Detection
+    runs-on: ubuntu-latest
+    if: github.event.action == 'opened'
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 20
+            });
+            const similar = issues.filter(i =>
+              i.number !== issue.number &&
+              i.title.toLowerCase().split(' ').filter(w => w.length > 4)
+                .some(w => issue.title.toLowerCase().includes(w))
+            ).slice(0, 3);
+            if (similar.length > 0) {
+              const links = similar.map(i => `#${i.number} ${i.title}`).join('\n');
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `🤖 **Possible duplicates detected:**\n\n${links}\n\nIf none match, please ignore.`
+              });
+            }

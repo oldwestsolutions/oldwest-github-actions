@@ -1,0 +1,38 @@
+name: RFC Request
+description: Propose an architectural change requiring an RFC
+title: "[RFC]: "
+labels: ["rfc", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Significant changes require an RFC in [oldwest-rfc](https://github.com/oldwest/oldwest-rfc).
+        This issue tracks the RFC process for oldwest-github-actions.
+
+  - type: input
+    id: rfc-pr
+    attributes:
+      label: RFC Pull Request URL
+      placeholder: https://github.com/oldwest/oldwest-rfc/pull/123
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Brief summary of the proposed change
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact Scope
+      options:
+        - Single repository
+        - Multiple repositories
+        - Platform-wide
+        - Ecosystem / third-party
+    validations:
+      required: true

@@ -1,0 +1,18 @@
+# Default owners for oldwest-github-actions
+* @oldwest/core-team
+
+# Repository maintainers
+* @oldwest/oldwest-github-actions-maintainers
+
+# Security-sensitive paths
+/.github/ @oldwest/security-team
+/SECURITY.md @oldwest/security-team
+
+# Documentation
+/docs/ @oldwest/docs-team
+*.md @oldwest/docs-team
+
+# Infrastructure
+/docker/ @oldwest/infrastructure-team
+/k8s/ @oldwest/infrastructure-team
+/terraform/ @oldwest/infrastructure-team
